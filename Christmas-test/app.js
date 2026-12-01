@@ -89,7 +89,7 @@ function renderMe(){
   $('playerName').textContent=state.me?.character_name||'未登録';$('headerName').textContent=state.me?.character_name||'ゲスト';
   $('myPoints').textContent=state.me?format(state.me.points):'—';$('myTotal').textContent=state.me?format(state.me.total_earned):'—';
   $('selfGiftStatus').textContent=state.me?.self_gift_used_today?'本日は交換済み（翌日0時に更新）':'1日1回交換できます';$('registerOpen').textContent=state.me?'参加済み':'参加登録';$('drawRemaining').textContent=state.me?Math.max(0,3-Number(state.me.draw_count_today||0)):'—';
-  renderRanking();updateButtons();
+  updateCommemorativePreview();renderRanking();updateButtons();
 }
 function updateButtons(){
   const hasPlayer=Boolean(state.me), play=eligible('2026-12-01'),draw=eligible('2026-12-01');
@@ -223,6 +223,26 @@ async function draw(){if(state.busy)return;if(!state.me)return openRegister();if
     state.me.draw_count_today=d.draw_count_today;renderMe();msg('プレゼントが当たりました！');await refreshPublic();await refreshHistory();$('prizeReveal').scrollIntoView({behavior:'smooth',block:'center'});}
   catch(err){safeError(err);}finally{state.busy=false;updateButtons();}
 }
+// 記念品画像はChristmasの共通フォルダを参照する。未提供の登録名は共通画像へ戻す。
+const COMMEMORATIVE_NAMES = new Set(["ひろむ", "八潮", "古藤", "坂下", "影澤", "新田", "梧桐", "椿", "虎太郎", "音桜"]);
+const COMMEMORATIVE_IMAGE_ROOT = '/kagariso/Christmas/images/snowglobe/commemorative-named/';
+const COMMEMORATIVE_DEFAULT_IMAGE = '/kagariso/Christmas/images/snowglobe/commemorative.png';
+function commemorativeImageFor(name){
+  const n=String(name||'').trim();
+  return COMMEMORATIVE_NAMES.has(n)?COMMEMORATIVE_IMAGE_ROOT+encodeURIComponent(n)+'.png':COMMEMORATIVE_DEFAULT_IMAGE;
+}
+function commemorativeTitleFor(name){
+  const n=String(name||'').trim();
+  return n?`${n}の記念スノードーム`:'冬の思い出・記念スノードーム';
+}
+function updateCommemorativePreview(){
+  const img=$('commemorativePreviewImage');
+  if(!img)return;
+  const name=state.me?.character_name||'';
+  img.src=commemorativeImageFor(name);
+  img.alt=commemorativeTitleFor(name);
+  img.onerror=()=>{if(!img.src.endsWith('/commemorative.png'))img.src=COMMEMORATIVE_DEFAULT_IMAGE;};
+}
 const GIFT_LABELS = {10:'ささやかなプレゼント',50:'まあまあなプレゼント',100:'豪華なプレゼント',150:'超豪華なプレゼント'};
 function fillHistory(target,items,kind){const root=$(target);root.replaceChildren();if(!items?.length){const p=document.createElement('p');p.className='empty';p.textContent=kind==='draw'?'まだプレゼントを受け取っていません。':'まだプレゼントを用意していません。';root.append(p);return;}
   for(const item of items){const row=document.createElement('article');row.className='history-item';const name=document.createElement('strong');name.textContent=item.title;const desc=document.createElement('small');desc.textContent=kind==='draw'?`${item.draw_date} · ${GIFT_LABELS[item.gift_type] || "プレゼント"}${item.creator_name?' · '+item.creator_name+'作':''}`:`${GIFT_LABELS[item.gift_type] || "プレゼント"} · ${item.status==='claimed'?'当選済':'抽選待ち'}`;/* プレゼント画像は当選結果の画面だけに表示する */row.append(name,desc);if(item.message){const p=document.createElement('p');p.textContent=item.message;row.append(p);}root.append(row);}
@@ -230,8 +250,7 @@ function fillHistory(target,items,kind){const root=$(target);root.replaceChildre
 // くじ当選・自分用ランダム交換・指定購入を1つの受取履歴にまとめる。
 // 同日の複数件も正確に並べられるよう、D1から返された日時を使う。
 function renderReceivedHistory(data){
-  const root=$('drawHistory');
-  root.replaceChildren();
+  const root=$('drawHistory');root.replaceChildren();
   const received=[
     ...(data.draws||[]).map(x=>({...x,source:'draw',sort_at:x.drawn_at||x.draw_date||''})),
     ...(data.self_gifts||[]).map(x=>({...x,source:'random',sort_at:x.created_at||x.claim_date||''})),
@@ -240,24 +259,20 @@ function renderReceivedHistory(data){
   ];
   received.sort((a,b)=>String(b.sort_at).localeCompare(String(a.sort_at)));
   if(!received.length){
-    const p=document.createElement('p');
-    p.className='empty';
-    p.textContent='まだプレゼントを受け取っていません。';
-    root.append(p);
-    return;
+    const p=document.createElement('p');p.className='empty';p.textContent='まだプレゼントを受け取っていません。';root.append(p);return;
   }
   for(const item of received){
-    const row=document.createElement('article');
-    row.className='history-item';
-    const name=document.createElement('strong');
+    const card=document.createElement('details');card.className='history-item received-gift-details';
+    const summary=document.createElement('summary');summary.className='received-gift-summary';
+    const heading=document.createElement('span');heading.className='received-gift-heading';
+    const name=document.createElement('strong');const sub=document.createElement('small');
     const date=item.draw_date||item.claim_date||item.purchase_date||'';
     const type=GIFT_LABELS[item.gift_type]||'プレゼント';
-    const sub=document.createElement('small');
     if(item.source==='draw'){
       name.textContent=item.item_title&&item.title!==item.item_title?`${item.title}（${item.item_title}）`:item.title;
       sub.textContent=`${date} · 🎟️ くじ当選 · ${type}${item.creator_name?' · '+item.creator_name+'作':''}`;
     }else if(item.source==='commemorative'){
-      name.textContent=item.title||'冬の思い出・記念スノードーム';
+      name.textContent=commemorativeTitleFor(item.recipient_name||state.me?.character_name);
       sub.textContent=`${String(item.created_at||'').slice(0,10)} · ❄️ クリスマス記念品`;
     }else if(item.source==='random'){
       name.textContent=item.title||type;
@@ -266,9 +281,40 @@ function renderReceivedHistory(data){
       name.textContent=item.title||type;
       sub.textContent=`${date} · 🛍️ 自分用指定購入（5,000pt） · ${type}`;
     }
-    row.append(name,sub);
-    if(item.message){const p=document.createElement('p');p.textContent=item.message;row.append(p);}
-    root.append(row);
+    heading.append(name,sub);summary.append(heading);
+    const opened=document.createElement('span');opened.className='received-open-label';opened.textContent='ひらく';summary.append(opened);card.append(summary);
+    const contents=document.createElement('div');contents.className='received-gift-content';
+    const img=document.createElement('img');img.className='received-gift-image';img.loading='lazy';
+    let gift=null;
+    if(item.source==='commemorative'){
+      const owner=item.recipient_name||state.me?.character_name;
+      img.dataset.image=commemorativeImageFor(owner);img.alt=commemorativeTitleFor(owner);
+    }else{
+      gift=item.gift_id?(window.CHRISTMAS_GIFTS||[]).find(x=>x.id===item.gift_id):null;
+      gift=gift||findGiftItem(item.title,item.gift_type,item.item_title);
+      if(gift?.image){img.dataset.image=gift.image;img.alt=gift.name;}
+    }
+    // 画像の取得は開いたときだけ行い、長い履歴で通信を増やさない。
+    if(img.dataset.image){
+      img.onerror=()=>{
+        if(item.source==='commemorative' && !img.src.endsWith('/commemorative.png')){img.src=COMMEMORATIVE_DEFAULT_IMAGE;return;}
+        img.replaceWith(document.createTextNode('🎁 画像を読み込めませんでした。'));
+      };
+      contents.append(img);
+    }else{
+      const placeholder=document.createElement('p');placeholder.className='received-gift-no-image';
+      placeholder.textContent=item.source==='random'?'🎁 当時の交換履歴には個別のプレゼントIDが保存されていないため、画像を特定できません。':'🎁 このプレゼントの画像はまだ登録されていません。';
+      contents.append(placeholder);
+    }
+    const detail=document.createElement('div');detail.className='received-gift-description';
+    if(gift?.description){const p=document.createElement('p');p.textContent=gift.description;detail.append(p);}
+    if(item.source==='commemorative'){
+      const p=document.createElement('p');p.textContent='神狩荘のみんなで育てたクリスマスの思い出。あなたの名前が刻まれた、世界にひとつの記念スノードーム。';detail.append(p);
+    }
+    if(item.message){const p=document.createElement('p');p.className='received-gift-message';p.textContent='💌 '+item.message;detail.append(p);}
+    contents.append(detail);card.append(contents);
+    card.addEventListener('toggle',()=>{if(card.open&&img.dataset.image&&!img.src)img.src=img.dataset.image;});
+    root.append(card);
   }
 }
 async function refreshHistory(){
