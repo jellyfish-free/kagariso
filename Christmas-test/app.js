@@ -541,7 +541,7 @@ function renderSnowScene(){
   $('snowStageName').textContent=cur.title;
   $('snowPoints').textContent=format(points);
   const image=$('snowImage');
-  const imgPath=`./images/snowglobe/lv${level}.png`;
+  const imgPath=`../Christmas/images/snowglobe/lv${level}.png`;
   if(image.getAttribute('src')!==imgPath){
     $('snowImageError').hidden=true;
     image.hidden=false;
