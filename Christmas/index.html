@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#102922" />
   <meta name="description" content="神狩荘のクリスマス。スロットでツリーを育て、プレゼントを交換して、クリスマスくじを楽しもう。" />
   <title>神狩荘のクリスマス | 2026</title>
-  <link rel="stylesheet" href="./style.css?v=20261025-prod-flat2500-20261021-merged-history" />
+  <link rel="stylesheet" href="./style.css?v=snowmail-prod-chapter2-v1-20261202" />
   <script src="./data.js?v=20261022-costumes80" defer></script>
-  <script src="./app.js?v=20261025-prod-flat2500-20261021-merged-history" defer></script>
+  <script src="./app.js?v=snowmail-prod-chapter2-v1-20261202" defer></script>
 </head>
 <body>
   <div class="snow" aria-hidden="true"></div>
@@ -26,6 +26,7 @@
       </section>
       <nav class="tabs" aria-label="ゲームメニュー">
         <button class="tab active" data-tab="tree" type="button">🎄 <span>ツリー</span></button>
+        <button class="tab" data-tab="postoffice" type="button">✉️ <span>郵便局</span></button>
         <button class="tab" data-tab="slot" type="button">🎰 <span>スロット</span></button>
         <button class="tab" data-tab="ranking" type="button">🏆 <span>ランキング</span></button>
         <button class="tab" data-tab="exchange" type="button">🎁 <span>交換所</span></button>
@@ -35,9 +36,64 @@
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
       <section class="pane active" id="pane-tree" aria-labelledby="treeHeading">
         <div class="section-heading"><div><div class="eyebrow">THE SHARED TREE</div><h2 id="treeHeading">みんなのクリスマスツリー</h2></div><button class="text-button refresh" type="button">↻ 更新</button></div>
-        <div class="tree-feature"><div class="tree-art"><img id="treeVisual" class="tree-image" src="../Christmas/images/step0.png" alt="みんなのクリスマスツリー：成長レベル0" width="600" height="600" /></div><div class="tree-info"><div class="tiny-label">TREE LEVEL</div><div class="tree-level" id="treeLevel">0 <small>/ 6</small></div><h3 id="treeLevelName">ツリーの準備</h3><p id="treeStory">みんなのポイントで、少しずつ飾りが増えていく。</p><div class="progress-label"><span>みんなの累計獲得ポイント</span><strong><span id="growthPoints">0</span> pt</strong></div><div class="progress"><div id="growthBar"></div></div><p class="muted" id="nextLevel">次の成長まで — pt</p></div></div>
+        <section id="treeCompletionEvent" class="tree-completion-event" hidden aria-labelledby="treeCompletionHeading">
+          <div class="eyebrow">A NEW CHAPTER</div>
+          <h3 id="treeCompletionHeading">みんなのクリスマスツリーが完成しました。</h3>
+          <p>「てっぺんの星まで灯ったね。ここまで育ててくれて、ありがとう」</p>
+          <p>見上げた星が、ひときわ明るく瞬いた。枝先からこぼれた金色の光は、そばの机に置かれたスノードームへと流れ込んでいく。</p>
+          <p>ガラスの向こうには、みんなで完成させたツリー。そのそばに小さな赤いポストが立っていた。</p>
+          <img class="tree-transition-art" src="/kagariso/Christmas/images/snowglobe/tree-transition.png" alt="金色の光とともに完成したツリーがスノードームに映る" loading="lazy" />
+          <button id="peekSnowglobe" class="primary-button tree-peek-button" type="button">❄️ スノードームを覗く</button>
+        </section>
+        <div id="snowIntro" class="snow-intro" hidden></div>
+        <div id="snowScene" class="snow-scene" hidden>
+          <div class="snow-sky"><img id="snowImage" class="snow-scene-image" src="/kagariso/Christmas/images/snowglobe/lv0.png?v=snowmail-042" alt="スノードームと赤いポスト" /><p id="snowImageError" class="snow-image-error" hidden>画像を読み込めませんでした。下の「画像URLを開く」から配置先を確認してください。 <a id="snowImageDirectLink" href="/kagariso/Christmas/images/snowglobe/lv0.png" target="_blank" rel="noopener noreferrer">画像URLを開く</a></p></div>
+          <div class="snow-progress-info"><div class="eyebrow">WINTER MEMORIES</div><h3>スノードームの中のクリスマス</h3>
+            <div class="snow-story"><p>赤いポストの投函口には、小さな札が掛かっていました。</p><p class="snow-post-sign">お手紙、お預かりします。<br>お届けは、12月24日のクリスマスイブ。</p><p>ツリーの灯りを受けて、ガラスの中の景色はこれから少しずつ広がっていきます。</p></div><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 8</small></div><div class="progress-label"><span>ツリー完成後の追加累計</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>💌 12月24日にお手紙が届きます。</p><button id="replayFinale" class="outline-button finale-replay" type="button" hidden>✦ クリスマスイブの物語を見る</button><div id="snowCommemorative" class="snow-commemorative" hidden><h4>🎁 記念スノードーム</h4><p class="muted">みんなで完成させた冬の思い出を贈ります。</p><img id="commemorativePreviewImage" src="/kagariso/Christmas/images/snowglobe/commemorative.png" alt="名前入りの記念スノードーム" loading="lazy" /><p id="commemorativeStatus" class="muted">12月24日に記念品を受け取れます。</p><button id="claimCommemorative" class="primary-button" type="button" hidden>🎁 記念スノードームを受け取る</button></div><div class="snow-navigation"><button id="writeLetterFromGlobe" class="primary-button" type="button">✉️ 手紙を書く</button><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div></div>
+        </div>
+        <div id="treeFeature" class="tree-feature"><div class="tree-art"><img id="treeVisual" class="tree-image" src="../Christmas/images/step0.png" alt="みんなのクリスマスツリー：成長レベル0" width="600" height="600" /></div><div class="tree-info"><div class="tiny-label">TREE LEVEL</div><div class="tree-level" id="treeLevel">0 <small>/ 6</small></div><h3 id="treeLevelName">ツリーの準備</h3><p id="treeStory">みんなのポイントで、少しずつ飾りが増えていく。</p><div class="progress-label"><span>みんなの累計獲得ポイント</span><strong><span id="growthPoints">0</span> pt</strong></div><div class="progress"><div id="growthBar"></div></div><p class="muted" id="nextLevel">次の成長まで — pt</p></div></div>
+        <div id="snowTestButtons" class="snow-test-buttons" hidden>
+          <button id="snowDemoButton" class="outline-button" type="button">🧪 スノードームを試す</button>
+          <div id="snowDemoControls" class="snow-test-controls" hidden><label>試す日付<select id="snowDemoDate">
+            <option value="2026-12-01">12/1</option><option value="2026-12-04">12/4</option><option value="2026-12-05" selected>12/5</option><option value="2026-12-07">12/7</option><option value="2026-12-10">12/10</option><option value="2026-12-13">12/13</option><option value="2026-12-16">12/16</option><option value="2026-12-19">12/19</option><option value="2026-12-22">12/22</option><option value="2026-12-24">12/24</option>
+          </select></label><label>ドームの追加累計ポイント<input id="snowDemoPoints" type="number" min="0" step="1000" value="200000" /></label><p>🧪 画面のみの確認。D1のポイント・日付・郵便局の配達状態は変更しません。</p></div>
+        </div>
         <div class="stats-grid"><div class="stat"><span>参加者</span><strong id="playerCount">—</strong><small>住人</small></div><div class="stat"><span>くじのプレゼント</span><strong id="totalStock">—</strong><small>個</small></div><div class="stat"><span>開催期間</span><strong>12/1–24</strong><small>2026</small></div></div>
         <div class="info-panel"><h3>この家のクリスマスの過ごし方</h3><p>スロットで貯めたポイントは、住人全員のツリーを成長させる。ポイントをプレゼントに交換すれば、ツリーの下の抽選箱にひとつ追加される。12月1日から24日まで、毎日3回まで誰かからの贈り物を引けるよ。</p></div>
+      </section>
+      <section class="pane" id="pane-postoffice" aria-labelledby="postHeading">
+        <div class="section-heading"><div><div class="eyebrow">SANTA'S POST OFFICE</div><h2 id="postHeading">✉️ サンタさんの郵便局</h2></div><span class="pill">12月1日〜23日 投函</span></div>
+        <p class="lead">神狩荘の誰かに、クリスマスの手紙を届けよう。お預かりした手紙は12月24日に配達します。</p>
+        <div class="post-view-nav" role="group" aria-label="郵便局の画面切り替え">
+          <button class="post-view-button active" data-post-view="compose" type="button" aria-pressed="true">✍️ 手紙を書く</button>
+          <button class="post-view-button" data-post-view="sent" type="button" aria-pressed="false">📮 投函した手紙 <span id="postSentCount" class="post-count">0</span></button>
+          <button class="post-view-button" data-post-view="inbox" type="button" aria-pressed="false">💌 受け取った手紙 <span id="postInboxCount" class="post-count">0</span></button>
+        </div>
+        <div class="post-view active" id="postView-compose">
+          <section class="post-panel"><h3>お手紙を投函する</h3>
+            <label class="post-label" for="letterRecipient">届けたい相手</label>
+            <select id="letterRecipient"><option value="">参加登録すると選べます</option></select>
+            <label class="post-check"><input type="checkbox" id="letterAnonymous"/> 差出人の名前を伏せる（匿名）</label>
+            <label class="post-label" for="letterBody">お手紙（500文字以内）</label>
+            <textarea id="letterBody" rows="7" maxlength="500" placeholder="クリスマスに伝えたいことを書いてね"></textarea>
+            <div class="post-send-row"><small id="letterCount">0 / 500文字</small><button id="sendLetter" class="primary-button" type="button">手紙を投函する</button></div>
+            <p class="muted">「誰かへ」は、自分以外の参加者からランダムに届け先を決めます。手紙は1人20通まで。</p>
+          </section>
+        </div>
+        <div class="post-view" id="postView-sent" hidden>
+          <section class="post-panel"><h3>📮 投函した手紙</h3><p class="muted">届けた相手と投函日を確認できます。手紙の本文は12月24日の配達まで表示しません。</p>
+            <div id="sentLetters" class="post-list"><p class="empty">まだ投函していません</p></div>
+            <div class="post-pagination" id="sentPager" hidden><button id="sentPrev" class="outline-button" type="button">前の5通</button><span id="sentPageInfo" role="status"></span><button id="sentNext" class="outline-button" type="button">次の5通</button></div>
+          </section>
+        </div>
+        <div class="post-view" id="postView-inbox" hidden>
+          <section class="post-panel"><h3>💌 受け取った手紙</h3>
+            <p class="muted" id="mailDeliveryHint">12月24日になると開けられます。</p>
+            <label id="postPreviewWrap" class="post-check" hidden><input id="postPreview" type="checkbox"/> 🧪 テスト：12/24の配達を先行表示</label>
+            <div id="receivedLetters" class="post-list"><p class="empty">配達日をお楽しみに。</p></div>
+            <div class="post-pagination" id="inboxPager" hidden><button id="inboxPrev" class="outline-button" type="button">前の5通</button><span id="inboxPageInfo" role="status"></span><button id="inboxNext" class="outline-button" type="button">次の5通</button></div>
+          </section>
+        </div>
       </section>
       <section class="pane" id="pane-slot" aria-labelledby="slotHeading">
         <div class="section-heading"><div><div class="eyebrow">CHRISTMAS SLOT</div><h2 id="slotHeading">冬のスロット</h2></div><span class="pill">回数無制限</span></div>
@@ -46,11 +102,32 @@
       </section>
       <section class="pane" id="pane-ranking" aria-labelledby="rankingHeading"><div class="section-heading"><div><div class="eyebrow">HALL OF FAME</div><h2 id="rankingHeading">獲得ポイントランキング</h2></div><button class="text-button refresh" type="button">↻ 更新</button></div><p class="lead">ポイントを交換しても、ランキングの累計獲得数は減りません。</p><div id="rankingList" class="ranking-list"><p class="empty">ランキングを読み込み中...</p></div></section>
       <section class="pane" id="pane-exchange" aria-labelledby="exchangeHeading"><div class="section-heading"><div><div class="eyebrow">GIFT WORKSHOP</div><h2 id="exchangeHeading">プレゼント交換所</h2></div><span class="pill">何個でも交換OK</span></div><p class="lead">上の4種類はランダムでプレゼントを生成します。好きな品を指定して交換する場合は下の選択欄を利用してください。</p><div class="gift-grid"><article class="gift-card"><div class="gift-emoji">🎁</div><h3>ささやかなプレゼント</h3><p>小さな気持ちを、誰かへ。</p><div class="gift-bottom"><strong>300 <small>pt</small></strong><button class="outline-button exchange-button" data-cost="300" type="button">交換する</button></div></article><article class="gift-card"><div class="gift-emoji">🎀</div><h3>まあまあなプレゼント</h3><p>きっと嬉しい、冬のお楽しみ。</p><div class="gift-bottom"><strong>600 <small>pt</small></strong><button class="outline-button exchange-button" data-cost="600" type="button">交換する</button></div></article><article class="gift-card"><div class="gift-emoji">✨</div><h3>豪華なプレゼント</h3><p>クリスマスを彩る特別な贈り物。</p><div class="gift-bottom"><strong>1,200 <small>pt</small></strong><button class="outline-button exchange-button" data-cost="1200" type="button">交換する</button></div></article><article class="gift-card featured self-gift-card"><div class="gift-emoji">🎁</div><h3>自分へのプレゼント</h3><p>800ptでささやか・まあまあ・豪華からランダムに1つ受け取れます。<strong>1日1回限定</strong>。抽選箱には入りません。</p><div class="gift-bottom"><strong>800 <small>pt</small></strong><button id="selfGiftButton" class="primary-button" type="button">自分用に交換する</button></div><p class="muted" id="selfGiftStatus">1日1回交換できます</p><div id="selfGiftResult" class="self-gift-result" hidden></div></article></div><section class="specific-gift-panel" aria-labelledby="specificGiftHeading"><div class="eyebrow">CHOOSE YOUR GIFT</div><h3 id="specificGiftHeading">🎀 好きなプレゼントを選ぶ</h3><p class="muted">好きなプレゼントを指定して抽選箱に入れられます。指定交換は一律2,500pt、メッセージ必須です。5,000ptで自分用に直接受け取ることもできます。自分用の指定交換は1日1回、800ptランダム交換とは別枠です。</p><div class="specific-form"><label>プレゼント<select id="specificGiftType"><option value="10">ささやか（2,500pt）</option><option value="50">まあまあ（2,500pt）</option><option value="100">豪華（2,500pt）</option><option value="150">超豪華（2,500pt）</option></select></label><label>内容<select id="specificGiftItem"></select></label><label>交換先<select id="specificGiftDestination"><option value="pool">共通の抽選箱へ投入</option><option value="self">自分用に直接購入（5,000pt・1日1回）</option></select></label><div id="specificGiftPreview" class="specific-preview"></div><label id="specificGiftMessageWrap" hidden>プレゼントに添えるメッセージ（必須・200文字以内）<textarea id="specificGiftMessage" maxlength="200" required rows="3" placeholder="メッセージを入力してください（必須）"></textarea></label><p id="specificGiftLimit" class="muted"></p><button id="specificGiftButton" class="primary-button" type="button">2,500ptで抽選箱に追加</button></div><div id="specificGiftResult" class="self-gift-result" hidden></div></section><details class="catalog-details"><summary>🎁 ささやかなプレゼントの候補を見る（全100種類）</summary><div id="giftCatalogList" class="catalog-list"></div></details><details class="catalog-details"><summary>🎀 まあまあなプレゼントの候補を見る（全100種類）</summary><div id="mediumGiftCatalogList" class="catalog-list"></div></details><details class="catalog-details"><summary>✨ 豪華なプレゼントの候補を見る（全80種類）</summary><div id="largeGiftCatalogList" class="catalog-list"></div></details><details class="catalog-details"><summary>💌 超豪華なプレゼントの中身を見る（全80種類）</summary><div id="namedGiftCatalogList" class="catalog-list"></div></details><div class="info-panel"><h3>プレゼントはどうなるの？</h3><p>生成した瞬間に、共通在庫へ追加されます。自分で引くことも、ほかの住人が引くこともあります。指定交換ではすべてのプレゼントにメッセージを添えられます。</p></div></section>
-      <section class="pane" id="pane-lottery" aria-labelledby="lotteryHeading"><div class="section-heading"><div><div class="eyebrow">CHRISTMAS LOTTERY</div><h2 id="lotteryHeading">プレゼントくじ</h2></div><span class="pill">12月1日〜24日</span></div><div class="lottery-panel"><div class="lottery-graphic" aria-hidden="true">🎁</div><h3>ツリーの下から、ひとつ。</h3><p>住人たちが用意したプレゼントの中からランダムで当たります。</p><div class="lottery-counts"><div><small>本日の残り回数</small><strong><span id="drawRemaining">—</span> / 3</strong></div><div><small>プレゼントの在庫</small><strong><span id="drawStock">—</span> 個</strong></div></div><button id="drawButton" class="primary-button" type="button">プレゼントを引く</button><p id="lotteryHint" class="muted" role="status">プレゼントくじは12月1日〜24日に開催します。</p></div><div id="prizeReveal" class="prize-reveal" hidden><div class="eyebrow">YOU GOT A PRESENT</div><div class="prize-icon">🎁</div><div id="prizeImageSlot" class="prize-image-slot"></div><h3 id="prizeTitle"></h3><p id="prizeMessage"></p></div><div class="history-grid"><section class="history-panel"><h3>受け取ったプレゼント</h3><p class="muted">くじ当選・自分用ランダム交換・自分用指定購入の履歴をまとめて表示します。</p><div id="drawHistory" class="history-list"><p class="empty">参加登録すると履歴を確認できます。</p></div></section><section class="history-panel"><h3>自分が用意したプレゼント</h3><div id="generatedHistory" class="history-list"><p class="empty">参加登録すると履歴を確認できます。</p></div></section></div></section>
+      <section class="pane" id="pane-lottery" aria-labelledby="lotteryHeading"><div class="section-heading"><div><div class="eyebrow">CHRISTMAS LOTTERY</div><h2 id="lotteryHeading">プレゼントくじ</h2></div><span class="pill">12月1日〜24日</span></div><div class="lottery-panel"><div class="lottery-graphic" aria-hidden="true">🎁</div><h3>ツリーの下から、ひとつ。</h3><p>住人たちが用意したプレゼントの中からランダムで当たります。</p><div class="lottery-counts"><div><small>本日の残り回数</small><strong><span id="drawRemaining">—</span> / 3</strong></div><div><small>プレゼントの在庫</small><strong><span id="drawStock">—</span> 個</strong></div></div><button id="drawButton" class="primary-button" type="button">プレゼントを引く</button><p id="lotteryHint" class="muted" role="status">プレゼントくじは12月1日〜24日に開催します。</p></div><div id="prizeReveal" class="prize-reveal" hidden><div class="eyebrow">YOU GOT A PRESENT</div><div class="prize-icon">🎁</div><div id="prizeImageSlot" class="prize-image-slot"></div><h3 id="prizeTitle"></h3><p id="prizeMessage"></p></div><div class="history-grid"><section class="history-panel"><h3>受け取ったプレゼント</h3><p class="muted">くじ当選・自分用ランダム交換・自分用指定購入・記念スノードームをまとめて表示。タップすると画像や内容を確認できます。</p><div id="drawHistory" class="history-list"><p class="empty">参加登録すると履歴を確認できます。</p></div></section><section class="history-panel"><h3>自分が用意したプレゼント</h3><div id="generatedHistory" class="history-list"><p class="empty">参加登録すると履歴を確認できます。</p></div></section></div></section>
     </main>
     <footer><div>神狩荘 <span>— 住所不特定13番地</span></div><p>© KAGARISO · CHRISTMAS 2026</p></footer>
   </div>
-  <dialog id="registerDialog" class="register-dialog"><form id="registerForm"><div class="eyebrow">WELCOME TO KAGARISO</div><h2>クリスマスに参加する</h2><p>ログイン不要。初回だけキャラクター名を教えてね。</p><label class="input-label" for="characterName">キャラクター名</label><input id="characterName" type="text" maxlength="30" required placeholder="例：十三" autocomplete="off" /><p class="muted">このブラウザに参加用の識別情報を保存します。ブラウザのデータを消すと、元のポイントを引き継げなくなることがあります。</p><div class="dialog-actions"><button type="button" class="outline-button" id="registerClose">閉じる</button><button type="submit" class="primary-button" id="registerSubmit">参加する</button></div></form></dialog>
+  <!-- 12/24のフィナーレ：再生は表示のみ。配達と記念品受領は既存APIが管理 -->
+  <dialog id="christmasFinale" class="christmas-finale" aria-labelledby="finaleTitle" aria-describedby="finaleBody">
+    <div class="finale-shell">
+      <button id="finaleClose" class="finale-close" type="button" aria-label="演出を閉じる">×</button>
+      <div class="finale-stars" aria-hidden="true">✦ <span>✧</span> ✦</div>
+      <div id="finaleTag" class="eyebrow">CHRISTMAS EVE · 2026</div>
+      <h2 id="finaleTitle">星が瞬く夜</h2>
+      <div class="finale-art"><img id="finaleImage" src="/kagariso/Christmas/images/step6.png" alt="完成したクリスマスツリー"/><span class="finale-glimmer" aria-hidden="true">✧</span></div>
+      <p id="finaleBody" class="finale-body" aria-live="polite"></p>
+      <p id="finaleTestLabel" class="finale-test-label" hidden>🧪 演出プレビュー：手紙や記念品の受取記録は変更されません。</p>
+      <div class="finale-actions">
+        <button id="finaleBack" class="outline-button" type="button" hidden>前の場面</button>
+        <button id="finaleNext" class="primary-button" type="button">次へ</button>
+      </div>
+      <div id="finaleEnding" class="finale-ending" hidden>
+        <button id="finaleInbox" class="primary-button" type="button">💌 届いた手紙を読む</button>
+        <button id="finaleKeepsake" class="outline-button" type="button">🎁 記念スノードームを見る</button>
+      </div>
+      <p id="finaleCount" class="finale-count">1 / 4</p>
+    </div>
+  </dialog>
+  <dialog id="registerDialog" class="register-dialog"><form id="registerForm"><div class="eyebrow">WELCOME TO KAGARISO</div><h2>クリスマスに参加する</h2><p>ログイン不要。初回だけキャラクター名を教えてね。</p><label class="input-label" for="characterName">キャラクター名</label><input id="characterName" type="text" maxlength="30" required placeholder="例：新田" autocomplete="off" /><p class="muted">このブラウザに参加用の識別情報を保存します。ブラウザのデータを消すと、元のポイントを引き継げなくなることがあります。</p><div class="dialog-actions"><button type="button" class="outline-button" id="registerClose">閉じる</button><button type="submit" class="primary-button" id="registerSubmit">参加する</button></div></form></dialog>
   <dialog id="confirmDialog" class="register-dialog"><div class="eyebrow">GIFT EXCHANGE</div><h2>プレゼントを交換</h2><p id="confirmText"></p><div class="dialog-actions"><button class="outline-button" id="confirmCancel" type="button">やめる</button><button class="primary-button" id="confirmAccept" type="button">交換する</button></div></dialog>
 </body>
 </html>
