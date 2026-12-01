@@ -327,6 +327,7 @@ async function refreshHistory(){
 }
 
 function bind(){document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));document.querySelectorAll('.refresh').forEach(b=>b.addEventListener('click',refreshAll));
+  bindFinale();
   $('showOldTree').addEventListener('click',()=>{snowView='tree';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
   $('peekSnowglobe').addEventListener('click',()=>{snowView='globe';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
   $('writeLetterFromGlobe').addEventListener('click',()=>{switchTab('postoffice');openPostView('compose');});
@@ -596,6 +597,11 @@ function renderSnowScene(){
   image.alt=`スノードームLv.${level}：${cur.title}`;
   $('snowBar').style.width=`${Math.min(100,(points/480000)*100)}%`;
   $('snowFinal').hidden=level!==8;
+  $('replayFinale').hidden=!globeVisible||level!==8;
+  if(globeVisible&&level===8&&!demo&&state.me&&date>='2026-12-24'&&!sessionFinaleSeen&&!(localStorage.getItem(finaleSeenKey()))) {
+    sessionFinaleSeen=true;
+    openChristmasFinale(false);
+  }
   $('snowCommemorative').hidden=level!==8;
   if(level===8){
     $('claimCommemorative').hidden=!state.me||commemorativeClaimed;
@@ -706,6 +712,99 @@ async function sendLetter(){
     $('letterBody').value='';$('letterCount').textContent='0 / 500文字';
     msg(d.message||'手紙を投函したよ！');postPages.sent=0;await refreshPostoffice();openPostView('sent');
   }catch(e){safeError(e);}finally{state.busy=false;updateButtons();}
+}
+
+
+// 12/24 フィナーレ：映像・文章の演出のみ。
+// 手紙の配達はサーバーの日付処理、記念品は既存の明示的な受取ボタンで保存する。
+const FINALE_SCENES = [
+  {
+    tag:'CHRISTMAS EVE · THE TREE', title:'てっぺんの星が輝く',
+    image:'/kagariso/Christmas/images/step6.png',
+    alt:'みんなが完成させた神狩荘のクリスマスツリー',
+    body:'12月24日、クリスマスイブ。\nみんなで育てたツリーのてっぺんに、明るい星が灯っている。\n\n「ここまで一緒に飾ってくれて、ありがとう」\n\n星がひときわ瞬くと、金色の光がスノードームへ流れ込んだ。'
+  },
+  {
+    tag:'CHRISTMAS EVE · THE SNOW GLOBE', title:'ガラスの中の聖夜',
+    image:'/kagariso/Christmas/images/snowglobe/lv8.png',
+    alt:'雪景色のスノードームと出発するそり',
+    body:'小さな赤いポストの前には、たくさんの手紙。\n郵便局の明かりがともり、手紙を積んだそりがゆっくり動き出す。\n\n雪の向こうへ、誰かの想いを運ぶために。'
+  },
+  {
+    tag:'CHRISTMAS EVE · LETTERS', title:'お手紙を、お届けします',
+    image:'/kagariso/Christmas/images/snowglobe/lv8.png',
+    alt:'クリスマスの空を旅するそり',
+    body:'ガラスの空に、光の軌跡がひと筋。\nそりは夜空を駆け、みんなの元へと手紙を届けていく。\n\n「お預かりしたお手紙を、お届けしました。」\n\n封筒の向こうには、誰かが綴ったクリスマスの言葉。'
+  },
+  {
+    tag:'CHRISTMAS EVE · WINTER MEMORIES', title:'冬の思い出を、あなたへ',
+    image:'',
+    alt:'名前が刻まれた記念スノードーム',
+    body:'それから、もうひとつの贈り物。\nみんなで完成させたツリーと、雪の中の郵便局。\n\nこの冬の思い出を、あなたの名前を刻んだスノードームに閉じ込めました。\n\nメリークリスマス。神狩荘で過ごす夜が、温かな記憶になりますように。'
+  }
+];
+let finaleSceneIndex=0;
+let sessionFinaleSeen=false;
+function finaleSeenKey(){return 'kagariso_christmas_2026_TEST_finale_seen_'+(state.me?.id||'guest');}
+function finaleDemo(){return Boolean(state.public?.test_mode&&snowDemo);}
+function renderFinaleScene(){
+  const scene=FINALE_SCENES[finaleSceneIndex];
+  $('finaleTag').textContent=scene.tag;
+  $('finaleTitle').textContent=scene.title;
+  $('finaleBody').textContent=scene.body.replace(/\\n/g,'\n');
+  const img=$('finaleImage');
+  const path=scene.image||commemorativeImageFor(state.me?.character_name);
+  img.alt=finaleSceneIndex===3?commemorativeTitleFor(state.me?.character_name):scene.alt;
+  // 再生時もキャッシュを増やさず共通画像パスを利用。
+  img.src=path;
+  img.classList.toggle('finale-flight',finaleSceneIndex===2);
+  $('finaleBack').hidden=finaleSceneIndex===0;
+  $('finaleNext').hidden=finaleSceneIndex===FINALE_SCENES.length-1;
+  $('finaleNext').textContent=finaleSceneIndex===2?'思い出を受け取る':'次へ ✦';
+  $('finaleEnding').hidden=finaleSceneIndex!==FINALE_SCENES.length-1;
+  $('finaleCount').textContent=(finaleSceneIndex+1)+' / '+FINALE_SCENES.length;
+  $('finaleTestLabel').hidden=!finaleDemo();
+}
+function openChristmasFinale(isManual=true){
+  const dialog=$('christmasFinale');
+  if(dialog.open)return;
+  if(isManual){
+    const date=finaleDemo()?$('snowDemoDate').value:(state.public?.date_jst||dateJST());
+    if(date<'2026-12-24'){msg('フィナーレは12月24日に解放されます。',true);return;}
+  }
+  finaleSceneIndex=0;
+  renderFinaleScene();
+  dialog.showModal();
+}
+function closeChristmasFinale(){
+  const dialog=$('christmasFinale');
+  if(dialog.open)dialog.close();
+}
+function rememberFinale(){
+  if(finaleDemo()||!state.me)return;
+  localStorage.setItem(finaleSeenKey(),'1');
+}
+function finaleToInbox(){
+  rememberFinale();closeChristmasFinale();switchTab('postoffice');openPostView('inbox');
+}
+function finaleToKeepsake(){
+  rememberFinale();closeChristmasFinale();
+  switchTab('tree');snowView='globe';renderSnowScene();
+  $('snowCommemorative').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function bindFinale(){
+  $('replayFinale').addEventListener('click',()=>openChristmasFinale());
+  $('finaleClose').addEventListener('click',closeChristmasFinale);
+  $('finaleNext').addEventListener('click',()=>{finaleSceneIndex=Math.min(FINALE_SCENES.length-1,finaleSceneIndex+1);renderFinaleScene();});
+  $('finaleBack').addEventListener('click',()=>{finaleSceneIndex=Math.max(0,finaleSceneIndex-1);renderFinaleScene();});
+  $('finaleInbox').addEventListener('click',finaleToInbox);
+  $('finaleKeepsake').addEventListener('click',finaleToKeepsake);
+  $('christmasFinale').addEventListener('close',rememberFinale);
+  $('finaleImage').addEventListener('error',()=>{
+    const img=$('finaleImage');
+    if(finaleSceneIndex===3&&img.src.indexOf('/commemorative.png')===-1){img.src=COMMEMORATIVE_DEFAULT_IMAGE;return;}
+    img.alt='画像は準備中です。物語は続けて読めます。';
+  });
 }
 
 renderGiftCatalog();bind();renderSpecificGiftChoice();refreshAll();setInterval(()=>{if(!document.hidden)refreshAll();},60000);

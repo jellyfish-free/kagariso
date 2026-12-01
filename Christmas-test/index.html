@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#102922" />
   <meta name="description" content="神狩荘のクリスマス。スロットでツリーを育て、プレゼントを交換して、クリスマスくじを楽しもう。" />
   <title>【テスト用】神狩荘のクリスマス | 2026</title>
-  <link rel="stylesheet" href="./style.css?v=snowmail-v05-20261202" />
+  <link rel="stylesheet" href="./style.css?v=snowmail-v06-finale-20261202" />
   <script src="./data.js?v=20261022-costumes80" defer></script>
-  <script src="./app.js?v=snowmail-v05-20261202" defer></script>
+  <script src="./app.js?v=snowmail-v06-finale-20261202" defer></script>
 </head>
 <body>
   <div class="snow" aria-hidden="true"></div>
@@ -50,7 +50,7 @@
         <div id="snowScene" class="snow-scene" hidden>
           <div class="snow-sky"><img id="snowImage" class="snow-scene-image" src="/kagariso/Christmas/images/snowglobe/lv0.png?v=snowmail-042" alt="スノードームと赤いポスト" /><p id="snowImageError" class="snow-image-error" hidden>画像を読み込めませんでした。下の「画像URLを開く」から配置先を確認してください。 <a id="snowImageDirectLink" href="/kagariso/Christmas/images/snowglobe/lv0.png" target="_blank" rel="noopener noreferrer">画像URLを開く</a></p></div>
           <div class="snow-progress-info"><div class="eyebrow">WINTER MEMORIES</div><h3>スノードームの中のクリスマス</h3>
-            <div class="snow-story"><p>赤いポストの投函口には、小さな札が掛かっていました。</p><p class="snow-post-sign">お手紙、お預かりします。<br>お届けは、12月24日のクリスマスイブ。</p><p>ツリーの灯りを受けて、ガラスの中の景色はこれから少しずつ広がっていきます。</p></div><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 8</small></div><div class="progress-label"><span>ツリー完成後の追加累計</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>💌 12月24日にお手紙が届きます。</p><div id="snowCommemorative" class="snow-commemorative" hidden><h4>🎁 記念スノードーム</h4><p class="muted">みんなで完成させた冬の思い出を贈ります。</p><img id="commemorativePreviewImage" src="/kagariso/Christmas/images/snowglobe/commemorative.png" alt="名前入りの記念スノードーム" loading="lazy" /><p id="commemorativeStatus" class="muted">12月24日に記念品を受け取れます。</p><button id="claimCommemorative" class="primary-button" type="button" hidden>🎁 記念スノードームを受け取る</button></div><div class="snow-navigation"><button id="writeLetterFromGlobe" class="primary-button" type="button">✉️ 手紙を書く</button><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div></div>
+            <div class="snow-story"><p>赤いポストの投函口には、小さな札が掛かっていました。</p><p class="snow-post-sign">お手紙、お預かりします。<br>お届けは、12月24日のクリスマスイブ。</p><p>ツリーの灯りを受けて、ガラスの中の景色はこれから少しずつ広がっていきます。</p></div><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 8</small></div><div class="progress-label"><span>ツリー完成後の追加累計</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>💌 12月24日にお手紙が届きます。</p><button id="replayFinale" class="outline-button finale-replay" type="button" hidden>✦ クリスマスイブの物語を見る</button><div id="snowCommemorative" class="snow-commemorative" hidden><h4>🎁 記念スノードーム</h4><p class="muted">みんなで完成させた冬の思い出を贈ります。</p><img id="commemorativePreviewImage" src="/kagariso/Christmas/images/snowglobe/commemorative.png" alt="名前入りの記念スノードーム" loading="lazy" /><p id="commemorativeStatus" class="muted">12月24日に記念品を受け取れます。</p><button id="claimCommemorative" class="primary-button" type="button" hidden>🎁 記念スノードームを受け取る</button></div><div class="snow-navigation"><button id="writeLetterFromGlobe" class="primary-button" type="button">✉️ 手紙を書く</button><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div></div>
         </div>
         <div id="treeFeature" class="tree-feature"><div class="tree-art"><img id="treeVisual" class="tree-image" src="../Christmas/images/step0.png" alt="みんなのクリスマスツリー：成長レベル0" width="600" height="600" /></div><div class="tree-info"><div class="tiny-label">TREE LEVEL</div><div class="tree-level" id="treeLevel">0 <small>/ 6</small></div><h3 id="treeLevelName">ツリーの準備</h3><p id="treeStory">みんなのポイントで、少しずつ飾りが増えていく。</p><div class="progress-label"><span>みんなの累計獲得ポイント</span><strong><span id="growthPoints">0</span> pt</strong></div><div class="progress"><div id="growthBar"></div></div><p class="muted" id="nextLevel">次の成長まで — pt</p></div></div>
         <div id="snowTestButtons" class="snow-test-buttons" hidden>
@@ -107,6 +107,27 @@
     </main>
     <footer><div>神狩荘 <span>— 住所不特定13番地</span></div><p>© KAGARISO · CHRISTMAS 2026</p></footer>
   </div>
+  <!-- 12/24のフィナーレ：再生は表示のみ。配達と記念品受領は既存APIが管理 -->
+  <dialog id="christmasFinale" class="christmas-finale" aria-labelledby="finaleTitle" aria-describedby="finaleBody">
+    <div class="finale-shell">
+      <button id="finaleClose" class="finale-close" type="button" aria-label="演出を閉じる">×</button>
+      <div class="finale-stars" aria-hidden="true">✦ <span>✧</span> ✦</div>
+      <div id="finaleTag" class="eyebrow">CHRISTMAS EVE · 2026</div>
+      <h2 id="finaleTitle">星が瞬く夜</h2>
+      <div class="finale-art"><img id="finaleImage" src="/kagariso/Christmas/images/step6.png" alt="完成したクリスマスツリー"/><span class="finale-glimmer" aria-hidden="true">✧</span></div>
+      <p id="finaleBody" class="finale-body" aria-live="polite"></p>
+      <p id="finaleTestLabel" class="finale-test-label" hidden>🧪 演出プレビュー：手紙や記念品の受取記録は変更されません。</p>
+      <div class="finale-actions">
+        <button id="finaleBack" class="outline-button" type="button" hidden>前の場面</button>
+        <button id="finaleNext" class="primary-button" type="button">次へ</button>
+      </div>
+      <div id="finaleEnding" class="finale-ending" hidden>
+        <button id="finaleInbox" class="primary-button" type="button">💌 届いた手紙を読む</button>
+        <button id="finaleKeepsake" class="outline-button" type="button">🎁 記念スノードームを見る</button>
+      </div>
+      <p id="finaleCount" class="finale-count">1 / 4</p>
+    </div>
+  </dialog>
   <dialog id="registerDialog" class="register-dialog"><form id="registerForm"><div class="eyebrow">WELCOME TO KAGARISO</div><h2>クリスマスに参加する</h2><p>ログイン不要。初回だけキャラクター名を教えてね。</p><label class="input-label" for="characterName">キャラクター名</label><input id="characterName" type="text" maxlength="30" required placeholder="例：新田" autocomplete="off" /><p class="muted">このブラウザに参加用の識別情報を保存します。ブラウザのデータを消すと、元のポイントを引き継げなくなることがあります。</p><div class="dialog-actions"><button type="button" class="outline-button" id="registerClose">閉じる</button><button type="submit" class="primary-button" id="registerSubmit">参加する</button></div></form></dialog>
   <dialog id="confirmDialog" class="register-dialog"><div class="eyebrow">GIFT EXCHANGE</div><h2>プレゼントを交換</h2><p id="confirmText"></p><div class="dialog-actions"><button class="outline-button" id="confirmCancel" type="button">やめる</button><button class="primary-button" id="confirmAccept" type="button">交換する</button></div></dialog>
 </body>
