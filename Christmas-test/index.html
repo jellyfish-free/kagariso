@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#102922" />
   <meta name="description" content="神狩荘のクリスマス。スロットでツリーを育て、プレゼントを交換して、クリスマスくじを楽しもう。" />
   <title>【テスト用】神狩荘のクリスマス | 2026</title>
-  <link rel="stylesheet" href="./style.css?v=snowmail-v041-shared-images" />
+  <link rel="stylesheet" href="./style.css?v=snowmail-v042-image-path" />
   <script src="./data.js?v=20261022-costumes80" defer></script>
-  <script src="./app.js?v=snowmail-v041-shared-images" defer></script>
+  <script src="./app.js?v=snowmail-v042-image-path" defer></script>
 </head>
 <body>
   <div class="snow" aria-hidden="true"></div>
@@ -43,14 +43,14 @@
           <p>「てっぺんの星まで灯ったね。ここまで育ててくれて、ありがとう」</p>
           <p>見上げた星が、ひときわ明るく瞬いた。枝先からこぼれた金色の光は、そばの机に置かれたスノードームへと流れ込んでいく。</p>
           <p>ガラスの向こうには、みんなで完成させたツリー。そのそばに小さな赤いポストが立っていた。</p>
-          <img class="tree-transition-art" src="../Christmas/images/snowglobe/tree-transition.png" alt="金色の光とともに完成したツリーがスノードームに映る" loading="lazy" />
+          <img class="tree-transition-art" src="/kagariso/Christmas/images/snowglobe/tree-transition.png" alt="金色の光とともに完成したツリーがスノードームに映る" loading="lazy" />
           <button id="peekSnowglobe" class="primary-button tree-peek-button" type="button">❄️ スノードームを覗く</button>
         </section>
         <div id="snowIntro" class="snow-intro" hidden></div>
         <div id="snowScene" class="snow-scene" hidden>
-          <div class="snow-sky"><img id="snowImage" class="snow-scene-image" src="../Christmas/images/snowglobe/lv0.png" alt="スノードームと赤いポスト" /><p id="snowImageError" class="snow-image-error" hidden>画像が読み込めません。Christmas/images/snowglobe/ の画像配置を確認してください。</p></div>
+          <div class="snow-sky"><img id="snowImage" class="snow-scene-image" src="/kagariso/Christmas/images/snowglobe/lv0.png?v=snowmail-042" alt="スノードームと赤いポスト" /><p id="snowImageError" class="snow-image-error" hidden>画像を読み込めませんでした。下の「画像URLを開く」から配置先を確認してください。 <a id="snowImageDirectLink" href="/kagariso/Christmas/images/snowglobe/lv0.png" target="_blank" rel="noopener noreferrer">画像URLを開く</a></p></div>
           <div class="snow-progress-info"><div class="eyebrow">WINTER MEMORIES</div><h3>スノードームの中のクリスマス</h3>
-            <div class="snow-story"><p>赤いポストの投函口には、小さな札が掛かっていました。</p><p class="snow-post-sign">お手紙、お預かりします。<br>お届けは、12月24日のクリスマスイブ。</p><p>ツリーの灯りを受けて、ガラスの中の景色はこれから少しずつ広がっていきます。</p></div><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 8</small></div><div class="progress-label"><span>ツリー完成後の追加累計</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>💌 12月24日にお手紙が届きます。</p><div id="snowCommemorative" class="snow-commemorative" hidden><h4>🎁 記念スノードーム</h4><p class="muted">みんなで完成させた冬の思い出を贈ります。</p><img src="../Christmas/images/snowglobe/commemorative.png" alt="完成記念スノードーム" loading="lazy" /><p id="commemorativeStatus" class="muted">12月24日に記念品を受け取れます。</p><button id="claimCommemorative" class="primary-button" type="button" hidden>🎁 記念スノードームを受け取る</button></div><div class="snow-navigation"><button id="writeLetterFromGlobe" class="primary-button" type="button">✉️ 手紙を書く</button><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div></div>
+            <div class="snow-story"><p>赤いポストの投函口には、小さな札が掛かっていました。</p><p class="snow-post-sign">お手紙、お預かりします。<br>お届けは、12月24日のクリスマスイブ。</p><p>ツリーの灯りを受けて、ガラスの中の景色はこれから少しずつ広がっていきます。</p></div><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 8</small></div><div class="progress-label"><span>ツリー完成後の追加累計</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>💌 12月24日にお手紙が届きます。</p><div id="snowCommemorative" class="snow-commemorative" hidden><h4>🎁 記念スノードーム</h4><p class="muted">みんなで完成させた冬の思い出を贈ります。</p><img src="/kagariso/Christmas/images/snowglobe/commemorative.png" alt="完成記念スノードーム" loading="lazy" /><p id="commemorativeStatus" class="muted">12月24日に記念品を受け取れます。</p><button id="claimCommemorative" class="primary-button" type="button" hidden>🎁 記念スノードームを受け取る</button></div><div class="snow-navigation"><button id="writeLetterFromGlobe" class="primary-button" type="button">✉️ 手紙を書く</button><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div></div>
         </div>
         <div id="treeFeature" class="tree-feature"><div class="tree-art"><img id="treeVisual" class="tree-image" src="../Christmas/images/step0.png" alt="みんなのクリスマスツリー：成長レベル0" width="600" height="600" /></div><div class="tree-info"><div class="tiny-label">TREE LEVEL</div><div class="tree-level" id="treeLevel">0 <small>/ 6</small></div><h3 id="treeLevelName">ツリーの準備</h3><p id="treeStory">みんなのポイントで、少しずつ飾りが増えていく。</p><div class="progress-label"><span>みんなの累計獲得ポイント</span><strong><span id="growthPoints">0</span> pt</strong></div><div class="progress"><div id="growthBar"></div></div><p class="muted" id="nextLevel">次の成長まで — pt</p></div></div>
         <div id="snowTestButtons" class="snow-test-buttons" hidden>

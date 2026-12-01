@@ -284,7 +284,7 @@ function bind(){document.querySelectorAll('.tab').forEach(b=>b.addEventListener(
   $('showOldTree').addEventListener('click',()=>{snowView='tree';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
   $('peekSnowglobe').addEventListener('click',()=>{snowView='globe';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
   $('writeLetterFromGlobe').addEventListener('click',()=>{switchTab('postoffice');openPostView('compose');});
-  $('snowImage').addEventListener('error',()=>{$('snowImage').hidden=true;$('snowImageError').hidden=false;});
+  $('snowImage').addEventListener('error',()=>{$('snowImage').hidden=true;$('snowImageError').hidden=false;const link=$('snowImageDirectLink');if(link)link.href=$('snowImage').src;});
   $('snowImage').addEventListener('load',()=>{$('snowImage').hidden=false;$('snowImageError').hidden=true;});
   $('snowDemoButton').addEventListener('click',()=>{snowDemo=!snowDemo;snowView=snowDemo?'globe':'tree';renderSnowScene();});
   $('snowDemoDate').addEventListener('change',renderSnowScene);
@@ -541,7 +541,7 @@ function renderSnowScene(){
   $('snowStageName').textContent=cur.title;
   $('snowPoints').textContent=format(points);
   const image=$('snowImage');
-  const imgPath=`../Christmas/images/snowglobe/lv${level}.png`;
+  const imgPath=`/kagariso/Christmas/images/snowglobe/lv${level}.png?v=snowmail-042`;
   if(image.getAttribute('src')!==imgPath){
     $('snowImageError').hidden=true;
     image.hidden=false;
