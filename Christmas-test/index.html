@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#102922" />
   <meta name="description" content="神狩荘のクリスマス。スロットでツリーを育て、プレゼントを交換して、クリスマスくじを楽しもう。" />
   <title>【テスト用】神狩荘のクリスマス | 2026</title>
-  <link rel="stylesheet" href="./style.css?v=snowmail-v01-20261021-flat2500-20261021-merged-history" />
+  <link rel="stylesheet" href="./style.css?v=snowmail-v03-switch-20261021-flat2500-20261021-merged-history" />
   <script src="./data.js?v=20261022-costumes80" defer></script>
-  <script src="./app.js?v=snowmail-v01-20261021-flat2500-20261021-merged-history" defer></script>
+  <script src="./app.js?v=snowmail-v03-switch-20261021-flat2500-20261021-merged-history" defer></script>
 </head>
 <body>
   <div class="snow" aria-hidden="true"></div>
@@ -37,13 +37,28 @@
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
       <section class="pane active" id="pane-tree" aria-labelledby="treeHeading">
         <div class="section-heading"><div><div class="eyebrow">THE SHARED TREE</div><h2 id="treeHeading">みんなのクリスマスツリー</h2></div><button class="text-button refresh" type="button">↻ 更新</button></div>
-        <div id="snowIntro" class="snow-intro" hidden>❄️ みんなでツリーを完成させたよ！ 次は冬の思い出をスノードームに閉じ込めよう。</div>
+        <section id="treeCompletionEvent" class="tree-completion-event" hidden aria-labelledby="treeCompletionHeading">
+          <div class="eyebrow">A NEW CHAPTER</div>
+          <h3 id="treeCompletionHeading">みんなのクリスマスツリーが完成しました。</h3>
+          <p>「てっぺんの星まで灯ったね。ここまで育ててくれて、ありがとう」</p>
+          <p>見上げた星が、ひときわ明るく瞬いた。枝先からこぼれた金色の光は、そばの机に置かれたスノードームへと流れ込んでいく。</p>
+          <p>ガラスの向こうには、みんなで完成させたツリー。そのそばに小さな赤いポストが立っていた。</p>
+          <img class="tree-transition-art" src="./images/snowglobe/tree-transition.png" alt="金色の光とともに完成したツリーがスノードームに映る" loading="lazy" />
+          <button id="peekSnowglobe" class="primary-button tree-peek-button" type="button">❄️ スノードームを覗く</button>
+        </section>
+        <div id="snowIntro" class="snow-intro" hidden></div>
         <div id="snowScene" class="snow-scene" hidden>
-          <div class="snow-sky" aria-hidden="true"><div class="globe-shell"><div class="globe-scenery" id="snowScenery"><div class="globe-star">✦</div><div class="globe-home">🏠</div><div class="globe-tree">🎄</div><div class="globe-gifts">🎁 🎀</div><div class="globe-fall">❄️ ✧ ❄️</div></div><div class="globe-foot"></div></div></div>
-          <div class="snow-progress-info"><div class="eyebrow">WINTER MEMORIES</div><h3>冬の思い出スノードーム</h3><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 6</small></div><div class="progress-label"><span>完成後に集まったポイント</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>✨ 最後の星は12月24日に輝きます。</p><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div>
+          <div class="snow-sky"><img id="snowImage" class="snow-scene-image" src="./images/snowglobe/lv0.png" alt="スノードームと赤いポスト" /><p id="snowImageError" class="snow-image-error" hidden>画像が読み込めません。Christmas-test/images/snowglobe/ の画像配置を確認してください。</p></div>
+          <div class="snow-progress-info"><div class="eyebrow">WINTER MEMORIES</div><h3>スノードームの中のクリスマス</h3>
+            <div class="snow-story"><p>赤いポストの投函口には、小さな札が掛かっていました。</p><p class="snow-post-sign">お手紙、お預かりします。<br>お届けは、12月24日のクリスマスイブ。</p><p>ツリーの灯りを受けて、ガラスの中の景色はこれから少しずつ広がっていきます。</p></div><p id="snowStageName">小さなガラスの器</p><div class="snow-stage-level">Lv.<span id="snowLevel">0</span> <small>/ 8</small></div><div class="progress-label"><span>ツリー完成後の追加累計</span><strong><span id="snowPoints">0</span> pt</strong></div><div class="progress"><div id="snowBar"></div></div><p class="muted" id="snowNext">ツリー完成後に解放</p><p id="snowFinal" class="snow-final" hidden>💌 12月24日にお手紙が届きます。</p><div id="snowCommemorative" class="snow-commemorative" hidden><h4>🎁 記念スノードーム</h4><p class="muted">みんなで完成させた冬の思い出を贈ります。</p><img src="./images/snowglobe/commemorative.png" alt="完成記念スノードーム" loading="lazy" /></div><div class="snow-navigation"><button id="writeLetterFromGlobe" class="primary-button" type="button">✉️ 手紙を書く</button><button id="showOldTree" class="outline-button" type="button">🎄 完成したツリーを見る</button></div></div>
         </div>
         <div id="treeFeature" class="tree-feature"><div class="tree-art"><img id="treeVisual" class="tree-image" src="../Christmas/images/step0.png" alt="みんなのクリスマスツリー：成長レベル0" width="600" height="600" /></div><div class="tree-info"><div class="tiny-label">TREE LEVEL</div><div class="tree-level" id="treeLevel">0 <small>/ 6</small></div><h3 id="treeLevelName">ツリーの準備</h3><p id="treeStory">みんなのポイントで、少しずつ飾りが増えていく。</p><div class="progress-label"><span>みんなの累計獲得ポイント</span><strong><span id="growthPoints">0</span> pt</strong></div><div class="progress"><div id="growthBar"></div></div><p class="muted" id="nextLevel">次の成長まで — pt</p></div></div>
-        <div id="snowTestButtons" class="snow-test-buttons" hidden><button id="snowDemoButton" class="outline-button" type="button">🧪 テスト：スノードームを表示</button></div>
+        <div id="snowTestButtons" class="snow-test-buttons" hidden>
+          <button id="snowDemoButton" class="outline-button" type="button">🧪 スノードームを試す</button>
+          <div id="snowDemoControls" class="snow-test-controls" hidden><label>試す日付<select id="snowDemoDate">
+            <option value="2026-12-01">12/1</option><option value="2026-12-04">12/4</option><option value="2026-12-05" selected>12/5</option><option value="2026-12-07">12/7</option><option value="2026-12-10">12/10</option><option value="2026-12-13">12/13</option><option value="2026-12-16">12/16</option><option value="2026-12-19">12/19</option><option value="2026-12-22">12/22</option><option value="2026-12-24">12/24</option>
+          </select></label><label>ドームの追加累計ポイント<input id="snowDemoPoints" type="number" min="0" step="1000" value="200000" /></label><p>🧪 画面のみの確認。D1のポイント・日付・郵便局の配達状態は変更しません。</p></div>
+        </div>
         <div class="stats-grid"><div class="stat"><span>参加者</span><strong id="playerCount">—</strong><small>住人</small></div><div class="stat"><span>くじのプレゼント</span><strong id="totalStock">—</strong><small>個</small></div><div class="stat"><span>開催期間</span><strong>12/1–24</strong><small>2026</small></div></div>
         <div class="info-panel"><h3>この家のクリスマスの過ごし方</h3><p>スロットで貯めたポイントは、住人全員のツリーを成長させる。ポイントをプレゼントに交換すれば、ツリーの下の抽選箱にひとつ追加される。12月1日から24日まで、毎日3回まで誰かからの贈り物を引けるよ。</p></div>
       </section>

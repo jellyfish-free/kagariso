@@ -4,12 +4,19 @@
 // /api/slot, /api/exchange, /api/draw
 const API = 'https://kagariso-christmas-test-api.jinchyo-hiromi.workers.dev';
 const TOKEN_KEY = 'kagariso_christmas_2026_TEST_player_token';
+// 日付 + ツリー完成後の累計獲得ポイントで段階解放。ポイントは消費しない。
 const SNOW_LEVELS = [
-  {min:0,title:'ガラスの器'}, {min:80000,title:'最初の雪'}, {min:180000,title:'冬の小道'},
-  {min:300000,title:'住人たちの贈り物'}, {min:440000,title:'灯る窓'},
-  {min:600000,title:'星降る夜'}, {min:800000,title:'冬の思い出'}
+  {min:0,date:'2026-12-01',title:'ツリーと赤いポスト'},
+  {min:30000,date:'2026-12-04',title:'雪と石畳'},
+  {min:70000,date:'2026-12-07',title:'郵便局の骨組み'},
+  {min:130000,date:'2026-12-10',title:'壁と屋根'},
+  {min:200000,date:'2026-12-13',title:'ベンチと雪だるま'},
+  {min:280000,date:'2026-12-16',title:'郵便局の窓の灯り'},
+  {min:370000,date:'2026-12-19',title:'雪だるまとリース'},
+  {min:480000,date:'2026-12-22',title:'手紙を積んだそり'},
+  {min:0,date:'2026-12-24',title:'そりの出発・手紙の配達',delivery:true}
 ];
-let snowDemo=false,showTreeTemporarily=false;
+let snowDemo=false,snowView='tree'; // 完成後もツリーを初期表示にする（画面内の切替だけ）
 const LEVELS = [
   { min:0, title:'ツリーの準備' },
   { min:20000, title:'小さなツリー' },
@@ -242,8 +249,14 @@ async function refreshHistory(){
 }
 
 function bind(){document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));document.querySelectorAll('.refresh').forEach(b=>b.addEventListener('click',refreshAll));
-  $('showOldTree').addEventListener('click',()=>{showTreeTemporarily=!showTreeTemporarily;renderSnowScene();});
-  $('snowDemoButton').addEventListener('click',()=>{snowDemo=!snowDemo;showTreeTemporarily=false;renderSnowScene();});
+  $('showOldTree').addEventListener('click',()=>{snowView='tree';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('peekSnowglobe').addEventListener('click',()=>{snowView='globe';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('writeLetterFromGlobe').addEventListener('click',()=>{switchTab('postoffice');$('postHeading').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('snowImage').addEventListener('error',()=>{$('snowImage').hidden=true;$('snowImageError').hidden=false;});
+  $('snowImage').addEventListener('load',()=>{$('snowImage').hidden=false;$('snowImageError').hidden=true;});
+  $('snowDemoButton').addEventListener('click',()=>{snowDemo=!snowDemo;snowView=snowDemo?'globe':'tree';renderSnowScene();});
+  $('snowDemoDate').addEventListener('change',renderSnowScene);
+  $('snowDemoPoints').addEventListener('input',renderSnowScene);
   $('letterRecipient').addEventListener('change',updateButtons);
   $('letterBody').addEventListener('input',()=>{$('letterCount').textContent=`${[...$('letterBody').value].length} / 500文字`;updateButtons();});
   $('postPreview').addEventListener('change',refreshPostoffice);
@@ -454,37 +467,67 @@ async function exchangeSpecificGift(){
 
 
 // 第2章：スノードーム。表示切り替えのみ／ポイントDBは従来どおり。
+function snowFormatDate(d){return `${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`;}
+function computeSnowStage(points,date){
+  // 12/24は条件に関係なく配達・記念スノードーム解放。
+  if(date>='2026-12-24')return 8;
+  let stage=0;
+  for(let i=1;i<=7;i++){
+    if(date>=SNOW_LEVELS[i].date && points>=SNOW_LEVELS[i].min)stage=i;
+    else break; // 解放を必ず1段階ずつ進める
+  }
+  return stage;
+}
+// 現行DBのツリー累計を参照。実データを更新せず、プレビューだけ上書き可能。
 function renderSnowScene(){
   const s=state.public?.snowglobe;
   if(!s)return;
   const demo=Boolean(state.public?.test_mode&&snowDemo);
-  const unlocked=Boolean(s.unlocked||demo);
-  const points=demo?Math.max(180000,Number(s.points||0)):Number(s.points||0);
-  const level=SNOW_LEVELS.reduce((n,x,i)=>points>=x.min?i:n,0);
-  const next=SNOW_LEVELS[level+1],cur=SNOW_LEVELS[level];
+  const unlocked=Boolean(s.unlocked||demo||(state.public.date_jst||dateJST())>='2026-12-24');
+  const actualPoints=Math.max(0,Number(s.points||0));
+  const points=demo?Math.max(0,Number($('snowDemoPoints').value||0)):actualPoints;
+  const date=demo?$('snowDemoDate').value:(state.public.date_jst||dateJST());
+  const level=computeSnowStage(points,date),cur=SNOW_LEVELS[level];
+  const next=SNOW_LEVELS[Math.min(level+1,8)];
   $('snowTestButtons').hidden=!state.public.test_mode;
-  $('snowDemoButton').textContent=snowDemo?'🧪 テスト表示を終了':'🧪 テスト：スノードームを表示';
-  $('snowIntro').hidden=!unlocked;
-  $('snowScene').hidden=!unlocked||showTreeTemporarily;
-  $('treeFeature').hidden=unlocked&&!showTreeTemporarily;
-  $('showOldTree').textContent='🎄 完成したツリーを見る';
+  $('snowDemoButton').textContent=snowDemo?'🧪 テスト表示を終了':'🧪 スノードームを試す';
+  $('snowDemoControls').hidden=!demo;
+  const globeVisible=unlocked&&snowView==='globe';
+  $('treeFeature').hidden=globeVisible;
+  $('treeCompletionEvent').hidden=!unlocked||globeVisible;
+  $('snowScene').hidden=!globeVisible;
+  $('snowIntro').hidden=!globeVisible;
   if(!unlocked)return;
+  $('snowIntro').textContent=demo?'🧪 テスト表示中。実際のポイント・日付・住人データは変更していません。':'❄️ 完成したツリーの光が、スノードームの中の景色を少しずつ育てていきます。';
   $('snowLevel').textContent=String(level);
   $('snowStageName').textContent=cur.title;
   $('snowPoints').textContent=format(points);
-  $('snowBar').style.width=next?`${Math.min(100,(points-cur.min)/(next.min-cur.min)*100)}%`:'100%';
-  $('snowNext').textContent=next?`次の思い出まで ${format(Math.max(0,next.min-points))} pt`:'スノードームが完成しました';
-  const d=state.public.date_jst||dateJST();
-  $('snowFinal').hidden=level<6;
-  $('snowFinal').textContent=d>='2026-12-24'?'✨ 聖夜の星が輝き、冬の思い出が完成しました！':'✨ 最後の星は12月24日に輝きます。';
-  $('snowScenery').dataset.level=String(level);
-  $('snowScenery').classList.toggle('christmas-night',level>=6&&d>='2026-12-24');
-  if(showTreeTemporarily){
-    $('snowIntro').textContent='🎄 完成したツリーの記録を見ています。';
-    const btn=document.createElement('button');btn.type='button';btn.className='outline-button';btn.textContent='❄️ スノードームに戻る';btn.onclick=()=>{showTreeTemporarily=false;renderSnowScene();};
-    $('snowIntro').replaceChildren('🎄 完成したツリーの記録を見ています。 ',btn);
-  }else{$('snowIntro').textContent='❄️ みんなでツリーを完成させたよ！ 次は冬の思い出をスノードームに閉じ込めよう。';}
+  const image=$('snowImage');
+  const imgPath=`./images/snowglobe/lv${level}.png`;
+  if(image.getAttribute('src')!==imgPath){
+    $('snowImageError').hidden=true;
+    image.hidden=false;
+    image.setAttribute('src',imgPath);
+  }
+  image.alt=`スノードームLv.${level}：${cur.title}`;
+  $('snowBar').style.width=`${Math.min(100,(points/480000)*100)}%`;
+  $('snowFinal').hidden=level!==8;
+  $('snowCommemorative').hidden=level!==8;
+  if(level===8){
+    $('snowNext').textContent='12月24日。ポイントに関係なく手紙が配達され、記念スノードームが完成しました。';
+    $('snowFinal').textContent='💌 そりが出発しました。サンタさんの郵便局で手紙を受け取ろう！';
+  }else{
+    const need=Math.max(0,next.min-points),label=snowFormatDate(next.date);
+    if(need>0){
+      $('snowNext').textContent=`次は「${next.title}」：あと${format(need)}pt ＋ ${label}以降に解放`;
+    }else if(date<next.date){
+      $('snowNext').textContent=`「${next.title}」の準備が整いました。${label}に現れます。`;
+    }else{
+      $('snowNext').textContent=`「${next.title}」が現れる準備が整いました。更新すると反映されます。`;
+    }
+  }
 }
+
 function shortDate(value){return String(value||'').replace('T',' ').slice(0,16);}
 function addMailEmpty(root,message){const p=document.createElement('p');p.className='empty';p.textContent=message;root.append(p);}
 async function refreshPostoffice(){
