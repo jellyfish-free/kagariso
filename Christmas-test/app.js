@@ -16,7 +16,13 @@ const SNOW_LEVELS = [
   {min:480000,date:'2026-12-22',title:'手紙を積んだそり'},
   {min:0,date:'2026-12-24',title:'そりの出発・手紙の配達',delivery:true}
 ];
-let snowDemo=false,snowView='tree'; // 完成後もツリーを初期表示にする（画面内の切替だけ）
+let snowDemo=false,snowView='tree';
+let postView='compose';
+const POST_PAGE_SIZE=5;
+const postPages={sent:0,inbox:0};
+let postData={sent:[],received:[],delivered:false,preview:false};
+let commemorativeClaimed=false;
+ // 完成後もツリーを初期表示にする（画面内の切替だけ）
 const LEVELS = [
   { min:0, title:'ツリーの準備' },
   { min:20000, title:'小さなツリー' },
@@ -98,7 +104,29 @@ function updateButtons(){
 }
 async function refreshPublic(){try{const d=await api('/api/state');state.public=d;$('connectionDot').classList.add('online');$('connectionText').textContent='接続中';renderPublic();}catch(e){$('connectionDot').classList.remove('online');$('connectionText').textContent='接続エラー';safeError(e);}}
 async function refreshMe(){if(!state.token){state.me=null;renderMe();return;}try{const d=await api('/api/me');state.me={...d.player,draw_count_today:d.draw_count_today,self_gift_used_today:d.self_gift_used_today,self_purchase_used_today:d.self_purchase_used_today};renderMe();}catch(e){state.me=null;renderMe();msg('参加者情報を確認できません。保存済みトークンをご確認ください。',true);}}
-async function refreshAll(){await Promise.all([refreshPublic(),refreshMe()]);}
+async function refreshCommemorative(){
+  if(!state.me){commemorativeClaimed=false;return;}
+  try{
+    const d=await api('/api/snowglobe/commemorative');
+    commemorativeClaimed=Boolean(d.claimed);
+    renderSnowScene();
+  }catch(e){ /* Workerをまだ更新していない場合は通常画面を止めない */ }
+}
+async function refreshAll(){await Promise.all([refreshPublic(),refreshMe()]);await refreshCommemorative();}
+async function claimCommemorative(){
+  if(state.busy||!state.me)return;
+  if(!window.confirm('記念スノードームを受け取りますか？（1人1回）'))return;
+  state.busy=true;
+  $('claimCommemorative').disabled=true;
+  try{
+    const result=await api('/api/snowglobe/commemorative',{method:'POST',body:{}});
+    commemorativeClaimed=Boolean(result.claimed);
+    msg('🎁 記念スノードームを受け取りました！');
+    renderSnowScene();
+    await refreshHistory();
+  }catch(err){safeError(err);}finally{state.busy=false;$('claimCommemorative').disabled=false;}
+}
+
 function openRegister(){if(state.me){msg('このブラウザではすでに「'+state.me.character_name+'」として参加しています。');return;}if(state.token){msg('保存済みの参加情報を確認できません。ページ更新後も続く場合は運営へ連絡してください。',true);return;}$('registerDialog').showModal();}
 async function register(e){e.preventDefault();if(state.busy)return;const name=$('characterName').value.trim();if(!name)return;state.busy=true;$('registerSubmit').disabled=true;
   try{const d=await api('/api/register',{method:'POST',body:{character_name:name}});state.token=d.token;localStorage.setItem(TOKEN_KEY,state.token);$('registerDialog').close();msg('ようこそ、'+d.character_name+'さん！ クリスマスを楽しもう。');await refreshAll();}
@@ -208,6 +236,7 @@ function renderReceivedHistory(data){
     ...(data.draws||[]).map(x=>({...x,source:'draw',sort_at:x.drawn_at||x.draw_date||''})),
     ...(data.self_gifts||[]).map(x=>({...x,source:'random',sort_at:x.created_at||x.claim_date||''})),
     ...(data.self_purchases||[]).map(x=>({...x,source:'specific',sort_at:x.created_at||x.purchase_date||''})),
+    ...(data.commemoratives||[]).map(x=>({...x,source:'commemorative',sort_at:x.created_at||''})),
   ];
   received.sort((a,b)=>String(b.sort_at).localeCompare(String(a.sort_at)));
   if(!received.length){
@@ -227,6 +256,9 @@ function renderReceivedHistory(data){
     if(item.source==='draw'){
       name.textContent=item.item_title&&item.title!==item.item_title?`${item.title}（${item.item_title}）`:item.title;
       sub.textContent=`${date} · 🎟️ くじ当選 · ${type}${item.creator_name?' · '+item.creator_name+'作':''}`;
+    }else if(item.source==='commemorative'){
+      name.textContent=item.title||'冬の思い出・記念スノードーム';
+      sub.textContent=`${String(item.created_at||'').slice(0,10)} · ❄️ クリスマス記念品`;
     }else if(item.source==='random'){
       name.textContent=item.title||type;
       sub.textContent=`${date} · 🎁 自分用ランダム交換（800pt） · ${type}`;
@@ -251,7 +283,7 @@ async function refreshHistory(){
 function bind(){document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));document.querySelectorAll('.refresh').forEach(b=>b.addEventListener('click',refreshAll));
   $('showOldTree').addEventListener('click',()=>{snowView='tree';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
   $('peekSnowglobe').addEventListener('click',()=>{snowView='globe';renderSnowScene();$('treeHeading').scrollIntoView({behavior:'smooth',block:'start'});});
-  $('writeLetterFromGlobe').addEventListener('click',()=>{switchTab('postoffice');$('postHeading').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('writeLetterFromGlobe').addEventListener('click',()=>{switchTab('postoffice');openPostView('compose');});
   $('snowImage').addEventListener('error',()=>{$('snowImage').hidden=true;$('snowImageError').hidden=false;});
   $('snowImage').addEventListener('load',()=>{$('snowImage').hidden=false;$('snowImageError').hidden=true;});
   $('snowDemoButton').addEventListener('click',()=>{snowDemo=!snowDemo;snowView=snowDemo?'globe':'tree';renderSnowScene();});
@@ -260,6 +292,12 @@ function bind(){document.querySelectorAll('.tab').forEach(b=>b.addEventListener(
   $('letterRecipient').addEventListener('change',updateButtons);
   $('letterBody').addEventListener('input',()=>{$('letterCount').textContent=`${[...$('letterBody').value].length} / 500文字`;updateButtons();});
   $('postPreview').addEventListener('change',refreshPostoffice);
+  document.querySelectorAll('.post-view-button').forEach(b=>b.addEventListener('click',()=>openPostView(b.dataset.postView)));
+  for(const kind of ['sent','inbox']){
+    $(kind+'Prev').addEventListener('click',()=>{postPages[kind]=Math.max(0,postPages[kind]-1);renderPostList(kind);});
+    $(kind+'Next').addEventListener('click',()=>{postPages[kind]++;renderPostList(kind);});
+  }
+  $('claimCommemorative').addEventListener('click',claimCommemorative);
   $('sendLetter').addEventListener('click',sendLetter);
   $('registerOpen').addEventListener('click',openRegister);$('registerClose').addEventListener('click',()=>$('registerDialog').close());$('registerForm').addEventListener('submit',register);$('spinButton').addEventListener('click',spin);
   document.querySelectorAll('.exchange-button').forEach(b=>b.addEventListener('click',()=>askExchange(Number(b.dataset.cost))));$('confirmCancel').addEventListener('click',()=>$('confirmDialog').close());$('confirmAccept').addEventListener('click',exchange);$('drawButton').addEventListener('click',draw);$('selfGiftButton').addEventListener('click',claimSelfGift);$('specificGiftType').addEventListener('change',renderSpecificGiftChoice);$('specificGiftItem').addEventListener('change',renderSpecificGiftChoice);$('specificGiftDestination').addEventListener('change',renderSpecificGiftChoice);$('specificGiftButton').addEventListener('click',exchangeSpecificGift);$('specificGiftMessage').addEventListener('input',updateButtons);
@@ -514,6 +552,11 @@ function renderSnowScene(){
   $('snowFinal').hidden=level!==8;
   $('snowCommemorative').hidden=level!==8;
   if(level===8){
+    $('claimCommemorative').hidden=!state.me||commemorativeClaimed;
+    $('commemorativeStatus').textContent=commemorativeClaimed?'✅ 記念スノードームを受け取りました。受取履歴でも確認できます。':
+      demo?'🧪 テスト表示中。受取ボタンを押すとテストDBに記録されます。':'12月24日限定の記念スノードーム。各住人1個受け取れます。';
+  }
+  if(level===8){
     $('snowNext').textContent='12月24日。ポイントに関係なく手紙が配達され、記念スノードームが完成しました。';
     $('snowFinal').textContent='💌 そりが出発しました。サンタさんの郵便局で手紙を受け取ろう！';
   }else{
@@ -530,8 +573,64 @@ function renderSnowScene(){
 
 function shortDate(value){return String(value||'').replace('T',' ').slice(0,16);}
 function addMailEmpty(root,message){const p=document.createElement('p');p.className='empty';p.textContent=message;root.append(p);}
+function openPostView(view,scroll=true){
+  if(!['compose','sent','inbox'].includes(view))return;
+  postView=view;
+  document.querySelectorAll('.post-view-button').forEach(b=>{
+    const selected=b.dataset.postView===view;
+    b.classList.toggle('active',selected);
+    b.setAttribute('aria-pressed',String(selected));
+  });
+  for(const id of ['compose','sent','inbox']){
+    const pane=$(`postView-${id}`);
+    pane.hidden=id!==view;
+    pane.classList.toggle('active',id===view);
+  }
+  if(scroll)$('postHeading').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderPostList(kind){
+  const isSent=kind==='sent';
+  const root=$(isSent?'sentLetters':'receivedLetters');
+  const pager=$(isSent?'sentPager':'inboxPager');
+  const pageInfo=$(isSent?'sentPageInfo':'inboxPageInfo');
+  const list=isSent?(postData.sent||[]):(postData.received||[]);
+  const total=list.length;
+  const pages=Math.max(1,Math.ceil(total/POST_PAGE_SIZE));
+  postPages[kind]=Math.min(postPages[kind],pages-1);
+  const page=postPages[kind];
+  root.replaceChildren();
+  if(!isSent&&!postData.delivered){
+    addMailEmpty(root,'お手紙は12月24日に配達されます。');
+  }else if(!total){
+    addMailEmpty(root,isSent?'まだ投函した手紙はありません。':'まだ受け取った手紙はありません。');
+  }else{
+    for(const x of list.slice(page*POST_PAGE_SIZE,(page+1)*POST_PAGE_SIZE)){
+      const row=document.createElement('article');row.className='post-entry';
+      if(isSent){
+        const label=document.createElement('strong');label.textContent=x.random_delivery?'🎁 誰かへ':`✉️ ${x.recipient_name||'届け先'}`;
+        const date=document.createElement('small');date.textContent=`投函：${shortDate(x.created_at)} · 12月24日配達予定${x.anonymous?' · 匿名':''}`;
+        row.append(label,date);
+      }else{
+        const disclosure=document.createElement('details');disclosure.className='post-letter-detail';
+        const summary=document.createElement('summary');summary.textContent=x.anonymous?'✉️ 匿名のサンタさんから':`✉️ ${x.sender_name||'住人'}から`;
+        const body=document.createElement('p');body.textContent=x.body;
+        const date=document.createElement('small');date.textContent='配達日：2026年12月24日';
+        disclosure.append(summary,body,date);row.append(disclosure);
+      }
+      root.append(row);
+    }
+  }
+  pager.hidden=total<=POST_PAGE_SIZE;
+  pageInfo.textContent=`${page+1} / ${pages} ページ（全${total}通）`;
+  $(isSent?'sentPrev':'inboxPrev').disabled=page===0;
+  $(isSent?'sentNext':'inboxNext').disabled=page>=pages-1;
+}
 async function refreshPostoffice(){
-  if(!state.me){$('sentLetters').replaceChildren();addMailEmpty($('sentLetters'),'参加登録すると利用できます。');$('receivedLetters').replaceChildren();addMailEmpty($('receivedLetters'),'参加登録すると利用できます。');return;}
+  if(!state.me){
+    postData={sent:[],received:[],delivered:false,preview:false};
+    $('postSentCount').textContent='0';$('postInboxCount').textContent='0';
+    renderPostList('sent');renderPostList('inbox');return;
+  }
   try{
     const [recipients,post]=await Promise.all([api('/api/postoffice/recipients'),api(`/api/postoffice${$('postPreview').checked?'?preview=1':''}`)]);
     const list=$('letterRecipient'),previous=list.value;
@@ -540,29 +639,16 @@ async function refreshPostoffice(){
     const anyone=document.createElement('option');anyone.value='random';anyone.textContent='🎁 誰かへ（ランダム）';list.append(anyone);
     (recipients.recipients||[]).forEach(x=>{const op=document.createElement('option');op.value=x.id;op.textContent=`${x.character_name}（${x.id.slice(0,6)}）`;list.append(op);});
     if([...list.options].some(x=>x.value===previous))list.value=previous;
-    const sentRoot=$('sentLetters');sentRoot.replaceChildren();
-    if(!post.sent?.length)addMailEmpty(sentRoot,'まだ投函した手紙はありません。');
-    (post.sent||[]).forEach(x=>{
-      const row=document.createElement('article');row.className='post-entry';
-      const label=document.createElement('strong');label.textContent=x.random_delivery?'🎁 誰かへ':`✉️ ${x.recipient_name||'届け先'}`;
-      const date=document.createElement('small');date.textContent=`${shortDate(x.created_at)} · 12月24日配達予定${x.anonymous?' · 匿名':''}`;
-      row.append(label,date);sentRoot.append(row);
-    });
-    const inbox=$('receivedLetters');inbox.replaceChildren();
+    postData=post;
+    $('postSentCount').textContent=String((post.sent||[]).length);
+    $('postInboxCount').textContent=post.delivered?String((post.received||[]).length):'🔒';
     $('postPreviewWrap').hidden=!state.public?.test_mode;
-    $('mailDeliveryHint').textContent=post.preview?'🧪 12月24日の配達プレビュー':post.delivered?'あなた宛ての手紙が届いています。':'手紙は12月24日まで秘密です。';
-    if(!post.delivered)addMailEmpty(inbox,'12月24日になったら、ここに配達されます。');
-    else if(!post.received?.length)addMailEmpty(inbox,'届いている手紙はありません。');
-    (post.received||[]).forEach(x=>{
-      const row=document.createElement('article');row.className='post-entry';
-      const from=document.createElement('strong');from.textContent=x.anonymous?'✉️ 匿名のサンタさんから':`✉️ ${x.sender_name||'住人'}から`;
-      const body=document.createElement('p');body.textContent=x.body;
-      const date=document.createElement('small');date.textContent='配達日：2026年12月24日';
-      row.append(from,body,date);inbox.append(row);
-    });
+    $('mailDeliveryHint').textContent=post.preview?'🧪 12月24日の配達プレビュー':post.delivered?'あなた宛てのお手紙が届いています。封筒を開いて読めます。':'お手紙は12月24日まで秘密です。';
+    renderPostList('sent');renderPostList('inbox');
     updateButtons();
   }catch(e){safeError(e);}
 }
+
 async function sendLetter(){
   if(state.busy||!state.me)return;
   const recipient_id=$('letterRecipient').value, body=$('letterBody').value.trim();
@@ -572,7 +658,7 @@ async function sendLetter(){
   try{
     const d=await api('/api/postoffice/send',{method:'POST',body:{recipient_id,body,anonymous:$('letterAnonymous').checked}});
     $('letterBody').value='';$('letterCount').textContent='0 / 500文字';
-    msg(d.message||'手紙を投函したよ！');await refreshPostoffice();
+    msg(d.message||'手紙を投函したよ！');postPages.sent=0;await refreshPostoffice();openPostView('sent');
   }catch(e){safeError(e);}finally{state.busy=false;updateButtons();}
 }
 

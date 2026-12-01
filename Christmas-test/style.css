@@ -189,3 +189,20 @@
 .snow-image-error{padding:20px;color:var(--gold2);font-size:13px;text-align:center}
 .snow-scene-image[hidden],.snow-image-error[hidden],.tree-completion-event[hidden]{display:none!important}
 @media(max-width:540px){.tree-completion-event{padding:16px}.tree-transition-art{max-height:330px}.snow-navigation{flex-direction:column}.snow-navigation button{min-width:0;width:100%}}
+
+
+/* v0.4 郵便局の独立3画面、5件ずつのページ送り */
+.post-view-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 20px}
+.post-view-button{border:1px solid var(--border);background:#162f28;color:var(--ink);border-radius:12px;min-height:56px;padding:10px 8px;font-size:14px;font-weight:650}
+.post-view-button:hover,.post-view-button.active{background:#2a4536;color:var(--gold2);border-color:var(--gold)}
+.post-count{display:inline-flex;min-width:23px;min-height:22px;align-items:center;justify-content:center;background:#0b211c;border-radius:100px;padding:0 6px;margin-left:4px;font-size:11px}
+.post-view{max-width:900px;margin:0 auto}
+.post-view .post-panel{padding:clamp(17px,3vw,32px)}
+.post-view .post-panel h3{margin:0 0 14px}
+.post-letter-detail summary{cursor:pointer;color:var(--gold2);font-weight:700;list-style-position:inside;padding:3px 0}
+.post-letter-detail[open] summary{margin-bottom:10px}
+.post-letter-detail p{line-height:1.9;padding:12px;background:#0b211c;border-radius:8px}
+.post-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.post-pagination span{font-size:12px;color:var(--gold2);min-width:105px;text-align:center}
+#claimCommemorative{display:block;width:100%;margin-top:12px}
+@media(max-width:620px){.post-view-nav{gap:5px}.post-view-button{font-size:12px;padding:9px 3px;line-height:1.5}.post-count{margin-left:0}.post-pagination{gap:7px}.post-pagination .outline-button{padding:8px 9px;font-size:12px}}
