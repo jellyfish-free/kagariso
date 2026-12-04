@@ -1,7 +1,8 @@
 'use strict';
 (()=>{
-const el=id=>document.getElementById(id), key='kagariso-mochi-identity-v1', base=String(window.MOCHI_API||'').replace(/\/$/,'');
+const el=id=>document.getElementById(id), key='kagariso-mochi-identity-v1', base=String(window.MOCHI_API||'').replace(/\/$/,''), rankPanel=el('rankingPanel');
 let identity=null, code='', current=null, timer=null, generation=0, pending=false, activeMatch=null, seenResult=null;
+let rankingData=[], activeRankTab='total';
 try{identity=JSON.parse(localStorage.getItem(key)||'null')}catch{}
 if(identity?.name)el('playerName').value=identity.name;
 function store(){localStorage.setItem(key,JSON.stringify(identity))}
@@ -15,10 +16,25 @@ el('joinRoom').onclick=async()=>{if(pending)return;const name=el('playerName').v
 el('readyRoom').onclick=async()=>{if(pending||!current)return;pending=true;let g=generation;try{let d=await api('/ready',{ready:!current.members.find(m=>m.id===current.self)?.ready});if(g===generation)draw(d)}catch(e){el('lobbyStatus').textContent=e.message}finally{pending=false}};
 el('leaveRoom').onclick=async()=>{if(pending)return;pending=true;el('leaveRoom').disabled=true;try{await api('/leave');stop();showMenu()}catch(e){el('lobbyStatus').textContent=e.message+' 退出を再試行してください。'}finally{pending=false;el('leaveRoom').disabled=false}};
 function showMatch(s){activeMatch=s.id;seenResult=null;el('lobby').hidden=true;el('resultPanel').hidden=true;drawOnline(s,identity.id)}
-function showResult(s){$('startCountdown').hidden=true;seenResult=s.id;cancelDrag();sessionMode='menu';el('game').hidden=true;el('lobby').hidden=true;el('resultPanel').hidden=false;const sorted=[...s.players].sort((a,b)=>b.score-a.score);el('resultList').replaceChildren(...sorted.map(p=>{let d=document.createElement('div');d.className='lobby-member';d.textContent=`${1+sorted.filter(x=>x.score>p.score).length}位　${p.name}　${p.score}点`;return d}));}
+function showResult(s){$('startCountdown').hidden=true;seenResult=s.id;cancelDrag();sessionMode='menu';el('game').hidden=true;el('lobby').hidden=true;el('resultPanel').hidden=false;const sorted=[...s.players].sort((a,b)=>b.score-a.score);el('resultList').replaceChildren(...sorted.map(p=>{let d=document.createElement('div');d.className='lobby-member';d.textContent=`${1+sorted.filter(x=>x.score>p.score).length}位　${p.name}　${p.score}点`;return d}))}
 el('startOnline').onclick=async()=>{if(pending)return;pending=true;try{const d=await api('/start');showMatch(d.match)}catch(e){el('lobbyStatus').textContent=e.message}finally{pending=false;schedule(generation)}};
 window.mochiOnlineMove=async move=>{if(!activeMatch||seenResult)return; if(pending){el('hint').textContent='通信中です。もう一度操作してください。';return}pending=true;try{let d=await api('/move',{...move,match:activeMatch});if(d.match?.phase==='finished')showResult(d.match);else if(d.match?.phase==='playing')showMatch(d.match)}catch(e){if(e.match?.phase==='finished')showResult(e.match);else if(e.match?.phase==='playing')showMatch(e.match);el('hint').textContent=e.message}finally{pending=false;schedule(generation)}};
 window.mochiOnlineLeave=()=>{if(confirm('対戦から退出しますか？ 得点は試合終了まで保持されます。'))el('leaveRoom').click()};
 el('resultHome').onclick=()=>el('leaveRoom').click();el('rematch').onclick=async()=>{if(pending)return;pending=true;try{const d=await api('/state');el('resultPanel').hidden=true;el('lobby').hidden=false;draw(d)}catch(e){alert(e.message)}finally{pending=false;schedule(generation)}};
-el('rankingTop').onclick=async()=>{el('menu').hidden=true;el('rankingPanel').hidden=false;el('rankingList').textContent='読み込み中…';try{const d=await api('/ranking');el('rankingList').replaceChildren(...d.ranking.map((p,i,a)=>{const x=document.createElement('div');x.className='lobby-member';x.textContent=`${1+a.filter(y=>y.total>p.total).length}位　${p.name}　${p.total}点（${p.matches}戦）`;return x}));if(!d.ranking.length)el('rankingList').textContent='まだ試合結果がありません。'}catch(e){el('rankingList').textContent=identity?.token?e.message:'先にマルチモードで住人登録してください。'}};el('rankingBack').onclick=showMenu;
+
+const rankingTabs=[...document.querySelectorAll('#rankingTabs [data-rank]')];
+const rankingDefs={
+ total:{label:'総合ランキング', field:'total', sub:p=>`対戦数：${p.matches}回`, value:p=>`${fmt(p.total)}点`},
+ best:{label:'試合高得点ランキング', field:'best', sub:p=>`対戦数：${p.matches}回`, value:p=>`${fmt(p.best)}点`},
+ wins:{label:'勝利ランキング', field:'wins', sub:p=>`対戦数：${p.matches}回`, value:p=>`${fmt(p.wins)}<small>勝</small>`},
+ early:{label:'早漏ランキング', field:'early', sub:p=>`ほぼ生の餅を取った回数`, value:p=>`${fmt(p.early)}<small>回</small>`},
+ count:{label:'餅取得数ランキング', field:'count', sub:p=>`対戦数：${p.matches}回`, value:p=>`${fmt(p.count)}<small>個</small>`}
+};
+function fmt(n){return Number(n||0).toLocaleString('ja-JP')}
+function compareRank(field){return (a,b)=>{const av=Number(a[field]||0), bv=Number(b[field]||0); if(bv!==av) return bv-av; if(field!=='wins'){const bt=Number(b.total||0), at=Number(a.total||0); if(bt!==at) return bt-at;} return String(a.name||'').localeCompare(String(b.name||''),'ja')};}
+function renderRanking(){const def=rankingDefs[activeRankTab]||rankingDefs.total;rankingTabs.forEach(btn=>btn.classList.toggle('is-active',btn.dataset.rank===activeRankTab));const list=el('rankingList');list.replaceChildren();const header=document.createElement('div');header.className='note';header.textContent=def.label;list.append(header);const sorted=[...rankingData].sort(compareRank(def.field));if(!sorted.length){const empty=document.createElement('div');empty.className='lobby-member';empty.textContent='まだ試合結果がありません。';list.append(empty);return;}sorted.forEach((p,i)=>{const rank=1+sorted.filter(x=>Number(x[def.field]||0)>Number(p[def.field]||0)).length;const row=document.createElement('div');row.className='ranking-card';row.innerHTML=`<div class="rank-no">${rank}</div><div class="rank-meta"><span class="rank-name">${escapeHtml(p.name)}</span><span class="rank-sub">${escapeHtml(def.sub(p))}</span></div><div class="rank-value">${def.value(p)}</div>`;list.append(row)})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+rankingTabs.forEach(btn=>btn.onclick=()=>{activeRankTab=btn.dataset.rank;renderRanking()});
+el('rankingTop').onclick=async()=>{el('menu').hidden=true;rankPanel.hidden=false;el('rankingList').textContent='読み込み中…';try{const d=await api('/ranking');rankingData=d.ranking||[];activeRankTab='total';renderRanking()}catch(e){el('rankingList').textContent=identity?.token?e.message:'先にマルチモードで住人登録してください。'}};
+el('rankingBack').onclick=showMenu;
 })();
