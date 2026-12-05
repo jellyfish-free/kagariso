@@ -1,4 +1,4 @@
-// 神狩荘クリスマス プレゼント一覧：ささやか100 / まあまあ100 / 豪華80 / 超豪華80
+// 神狩荘クリスマス プレゼント一覧：ささやか100 / まあまあ103 / 豪華80 / 超豪華86
 window.CHRISTMAS_GIFTS = [
   {
     "id": "gift_small_001",
@@ -1802,6 +1802,33 @@ window.CHRISTMAS_GIFTS = [
     "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
   },
   {
+    "id": "gift_medium_101",
+    "image": "../Christmas/images/gifts/gift_medium_101.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "新田くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_medium_102",
+    "image": "../Christmas/images/gifts/gift_medium_102.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "音桜くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_medium_103",
+    "image": "../Christmas/images/gifts/gift_medium_103.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "梧桐くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
     "id": "gift_large_001",
     "image": "../Christmas/images/gifts/gift_large_001.png",
     "gift_type": 100,
@@ -3240,6 +3267,60 @@ window.CHRISTMAS_GIFTS = [
     "category": "クリスマス衣装",
     "name": "星降る夜の魔法使い衣装",
     "description": "夜空のような紺色のローブに星や月の刺繍を散りばめた衣装。神秘的なクリスマスの演出にぴったり。"
+  },
+  {
+    "id": "gift_named_081",
+    "image": "../Christmas/images/gifts/gift_named_081.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "クリスマス人形",
+    "name": "新田くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。やんちゃそうなところが妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_082",
+    "image": "../Christmas/images/gifts/gift_named_082.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "クリスマス人形",
+    "name": "音桜くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。丁寧に編んだ髪が妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_083",
+    "image": "../Christmas/images/gifts/gift_named_083.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "クリスマス人形",
+    "name": "梧桐くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。丁寧に編んだ諦めた瞳が妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_084",
+    "image": "../Christmas/images/gifts/gift_named_084.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "大きなぬいぐるみ",
+    "name": "怪しいビッグテディベア",
+    "description": "サンタクロースの服を身に着けた大きいテディベア。おめめは大きい木製のボタン。"
+  },
+  {
+    "id": "gift_named_085",
+    "image": "../Christmas/images/gifts/gift_named_085.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "大きなぬいぐるみ",
+    "name": "継ぎ接ぎのビッグテディベア",
+    "description": "サンタクロースの服を身に着けた大きいテディベア。おそらくパッチワーク。"
+  },
+  {
+    "id": "gift_named_086",
+    "image": "../Christmas/images/gifts/gift_named_086.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "大きなぬいぐるみ",
+    "name": "ビッグテディベア",
+    "description": "サンタクロースの服を身に着けた大きいテディベア。倉庫に売ってそう。"
   }
 
 ];
