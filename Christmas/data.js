@@ -3321,6 +3321,96 @@ window.CHRISTMAS_GIFTS = [
     "category": "大きなぬいぐるみ",
     "name": "ビッグテディベア",
     "description": "サンタクロースの服を身に着けた大きいテディベア。倉庫に売ってそう。"
+  },
+  {
+    "id": "gift_medium_104",
+    "image": "../Christmas/images/gifts/gift_medium_104.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "椿くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_medium_105",
+    "image": "../Christmas/images/gifts/gift_medium_105.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "影澤くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_medium_106",
+    "image": "../Christmas/images/gifts/gift_medium_106.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "阪下くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_medium_107",
+    "image": "../Christmas/images/gifts/gift_medium_107.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "古藤くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_medium_108",
+    "image": "../Christmas/images/gifts/gift_medium_108.png",
+    "gift_type": 50,
+    "cost": 600,
+    "category": "暮らしの雑貨",
+    "name": "虎太郎くん人形",
+    "description": "手のひらサイズのぬいぐるみ。小さなサンタ帽を被せ、首元には赤いリボンを結んである。"
+  },
+  {
+    "id": "gift_named_087",
+    "image": "../Christmas/images/gifts/gift_named_087.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "手作りの人形",
+    "name": "椿くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。生気のない顔が妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_088",
+    "image": "../Christmas/images/gifts/gift_named_088.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "手作りの人形",
+    "name": "影澤くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。不敵な笑みが妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_089",
+    "image": "../Christmas/images/gifts/gift_named_089.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "手作りの人形",
+    "name": "阪下くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。輝かしい笑みが妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_090",
+    "image": "../Christmas/images/gifts/gift_named_090.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "手作りの人形",
+    "name": "古籐くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。恥じらいが妙に本人らしい。"
+  },
+  {
+    "id": "gift_named_091",
+    "image": "../Christmas/images/gifts/gift_named_091.png",
+    "gift_type": 150,
+    "cost": 2500,
+    "category": "手作りの人形",
+    "name": "虎太郎くんのクリスマス靴下人形",
+    "description": "靴下に綿を詰めて作った人形。羽織の似合う口元が妙に本人らしい。"
   }
 
 ];
